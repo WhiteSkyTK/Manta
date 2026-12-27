@@ -1,0 +1,8 @@
+build*/
+__pycache__/
+*.iso
+*.chd
+*.bin
+*.gs
+*.gs.xz
+*.p2s

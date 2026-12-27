@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "title": "Jak X: Combat Racing",
+  "discs": [
+    { "region": "NTSC-U", "serial": "SCUS-97429", "version": "1.00", "crc": "3091E6FB", "crc_source": "ARMSX2 GameIndex.yaml, PCSX2 wiki" },
+    { "region": "NTSC-U", "serial": "SCUS-97429", "version": "2.00", "crc": null, "crc_source": "Unknown. Read it from the emulator log on first boot." },
+    { "region": "NTSC-U", "serial": "SCUS-97574", "version": "2.00", "crc": null, "crc_source": "Greatest Hits serial in the PCSX2 database. CRC unknown." },
+    { "region": "PAL", "serial": "SCES-53286", "version": null, "crc": "DF659E77", "crc_source": "PCSX2 forum and community patches" }
+  ],
+  "safe": {
+    "instant_vu1": false,
+    "blending_level": 3,
+    "round_sprite": 1,
+    "auto_flush": 2,
+    "cpu_sprite_render_bw": 4,
+    "cpu_sprite_render_level": 2,
+    "texture_inside_rt": 1,
+    "resolution_scale": 1,
+    "ee_cycle_rate": 0,
+    "hardware_download": "accurate"
+  },
+  "regions": {
+    "PAL": { "half_pixel_offset": 4, "native_scaling": 1 }
+  },
+  "experiments": [
+    {
+      "id": "dynamic_pacing",
+      "set": { "dynamic_pacing": true },
+      "why": "The game draws fewer frames instead of running in slow motion when the phone is behind.",
+      "rollback_if": "Physics or sound speed changes, or menus stop responding."
+    },
+    {
+      "id": "ee_rate_down",
+      "set": { "ee_cycle_rate": -1 },
+      "why": "Less emulated CPU work, so less heat.",
+      "rollback_if": "The picture gets choppier while sound stays normal."
+    },
+    {
+      "id": "ee_rate_up",
+      "set": { "ee_cycle_rate": 1 },
+      "why": "Removes dips that also happen on a real PS2. Needs a phone with power to spare.",
+      "rollback_if": "Emulation speed falls below 100% or the phone gets hot."
+    },
+    {
+      "id": "async_readback",
+      "set": { "hardware_download": "asynchronous" },
+      "why": "The CPU no longer waits for GPU downloads.",
+      "rollback_if": "Lighting, lens flares or textures lag behind or flicker."
+    }
+  ]
+}

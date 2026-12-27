@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux x64 GCC, os: ubuntu-24.04, cxx: g++, sanitize: "" }
+          - { name: Linux x64 ASan + UBSan, os: ubuntu-24.04, cxx: clang++, sanitize: "address,undefined" }
+          - { name: Linux x64 TSan, os: ubuntu-24.04, cxx: clang++, sanitize: thread }
+          - { name: Linux ARM64, os: ubuntu-24.04-arm, cxx: g++, sanitize: "" }
+          - { name: macOS ARM64, os: macos-15, cxx: clang++, sanitize: "" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} "-DPS2BP_SANITIZE=${{ matrix.sanitize }}"
+      - run: cmake --build build --parallel
+      - run: ctest --test-dir build --output-on-failure
+  profiles:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --break-system-packages jsonschema
+      - run: python3 tools/check_profiles.py

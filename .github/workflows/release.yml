@@ -1,0 +1,29 @@
+name: Release
+# Push a tag such as v0.1.0. The tag must match the version in CMakeLists.txt.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version
+        run: grep -q "VERSION ${GITHUB_REF_NAME#v} " CMakeLists.txt
+      - name: Test
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
+      - name: Package
+        run: |
+          name="manta-${GITHUB_REF_NAME}"
+          git archive --format=zip --prefix="$name/" -o "$name.zip" HEAD
+          sha256sum "$name.zip" > "$name.zip.sha256"
+          awk -v v="${GITHUB_REF_NAME#v}" '/^## /{p=index($0,"[" v "]")>0; next} p' CHANGELOG.md > notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" manta-* --title "Manta $GITHUB_REF_NAME" --notes-file notes.md

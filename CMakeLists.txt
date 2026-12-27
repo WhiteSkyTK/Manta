@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.22)
+project(manta VERSION 0.1.0 LANGUAGES CXX)
+include(CTest)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(PS2BP_SANITIZE "" CACHE STRING "Sanitizers, e.g. address,undefined or thread")
+
+add_library(ps2bp STATIC src/cache_file.cpp src/cache_key.cpp src/gs_hazard.cpp src/jit_memory.cpp src/smc.cpp)
+target_include_directories(ps2bp PUBLIC include)
+target_compile_options(ps2bp PUBLIC -Wall -Wextra -Wshadow -Werror)
+if(PS2BP_SANITIZE)
+  target_compile_options(ps2bp PUBLIC -fsanitize=${PS2BP_SANITIZE} -fno-sanitize-recover=all -g)
+  target_link_options(ps2bp PUBLIC -fsanitize=${PS2BP_SANITIZE})
+endif()
+
+if(BUILD_TESTING)
+  find_package(Threads REQUIRED)
+  add_executable(ps2bp_tests tests/main.cpp tests/test_cache.cpp tests/test_gs.cpp tests/test_runtime.cpp tests/test_smc.cpp)
+  target_link_libraries(ps2bp_tests PRIVATE ps2bp Threads::Threads)
+  add_test(NAME ps2bp_tests COMMAND ps2bp_tests)
+endif()
